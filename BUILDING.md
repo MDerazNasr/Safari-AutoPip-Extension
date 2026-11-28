@@ -6,11 +6,42 @@ Requires **Xcode 16+** (not just Command Line Tools) on macOS 13.5+.
 
 1. `open SafariAutoPip.xcodeproj`
 2. Select the **SafariAutoPip** scheme.
-3. In **Signing & Capabilities** for both targets, select your team
-   (`Sign to Run Locally` is enough for local dev).
+3. **Signing is mandatory and cannot be ad-hoc.** Safari refuses to list an
+   ad-hoc-signed ("Sign to Run Locally") extension. You need an Apple-issued
+   "Mac Development" / "Apple Development" certificate:
+   - Xcode → Settings → Accounts → `+` → Apple ID → sign in (free personal team).
+   - In **Signing & Capabilities**, select that team for both targets.
 4. Build & Run (⌘R). The app opens a small window with instructions.
 5. In Safari → Settings → Extensions, tick **SafariAutoPip** and, if prompted,
    allow access on all websites.
+
+### Build from CLI (what actually works)
+
+`xcodebuild` won't prompt to create the certificate, so pass
+`-allowProvisioningUpdates` to let it mint the "Apple Development" cert from the
+Apple ID already signed into Xcode:
+
+```bash
+TEAM=$(defaults read com.apple.dt.Xcode 2>/dev/null | grep -A1 teamID | grep -o '[A-Z0-9]\{10\}' | head -1)
+xcodebuild \
+  -project SafariAutoPip.xcodeproj \
+  -scheme SafariAutoPip \
+  -configuration Debug \
+  -derivedDataPath build \
+  -allowProvisioningUpdates \
+  DEVELOPMENT_TEAM="$TEAM" \
+  CODE_SIGN_STYLE=Automatic \
+  build
+```
+
+Install, register, and restart Safari (it caches extensions at launch):
+
+```bash
+rm -rf /Applications/SafariAutoPip.app
+cp -R build/Build/Products/Debug/SafariAutoPip.app /Applications/
+open /Applications/SafariAutoPip.app
+osascript -e 'quit app "Safari"'; open -a Safari
+```
 
 ## Run the web-extension logic headlessly (no Xcode)
 
@@ -31,8 +62,8 @@ plutil -lint SafariAutoPip.xcodeproj/project.pbxproj
 
 Safari no longer installs bare extensions. The extension must ship inside this
 macOS app, either notarized or via the App Store. For a manual-install route
-(like AutoPiP), build a notarized DMG; for local testing, "Sign to Run Locally"
-plus manual Gatekeeper override is sufficient.
+(like AutoPiP), build a notarized DMG. Local testing still requires a real Apple
+Development certificate (see above) — ad-hoc signing is not listed by Safari.
 
 ## CI
 
