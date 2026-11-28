@@ -246,5 +246,18 @@
     return true;
   });
 
+  // Live-sync settings across tabs: any tab (or the popup) that changes a
+  // stored setting propagates to every open content script.
+  try {
+    browser.storage.onChanged.addListener((changes, area) => {
+      if (area !== "local") return;
+      for (const [key, change] of Object.entries(changes)) {
+        if (key in DEFAULTS) cfg[key] = change.newValue;
+      }
+    });
+  } catch {
+    // storage.onChanged unavailable; fall back to per-tab reload
+  }
+
   loadSettings();
 })();

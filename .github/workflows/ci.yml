@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint web-extension resources
+        run: |
+          node --check "SafariAutoPip Extension/Resources/content.js"
+          node --check "SafariAutoPip Extension/Resources/popup.js"
+          node --check "SafariAutoPip Extension/Resources/background.js"
+          python3 -m json.tool "SafariAutoPip Extension/Resources/manifest.json" > /dev/null
+          python3 -m json.tool "SafariAutoPip Extension/Resources/_locales/en/messages.json" > /dev/null
+          plutil -lint SafariAutoPip.xcodeproj/project.pbxproj
+          plutil -lint SafariAutoPip/Info.plist
+          plutil -lint "SafariAutoPip Extension/Info.plist"
+
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (unsigned)
+        run: |
+          xcodebuild \
+            -project SafariAutoPip.xcodeproj \
+            -scheme SafariAutoPip \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build

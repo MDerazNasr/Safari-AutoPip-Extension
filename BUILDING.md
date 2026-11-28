@@ -34,6 +34,25 @@ macOS app, either notarized or via the App Store. For a manual-install route
 (like AutoPiP), build a notarized DMG; for local testing, "Sign to Run Locally"
 plus manual Gatekeeper override is sufficient.
 
+## CI
+
+Two workflows (both need a macOS runner with Xcode 16, i.e. `macos-15`):
+
+- `.github/workflows/ci.yml` — on push/PR: lint the JS/JSON/plists and do an
+  unsigned `xcodebuild` build. No secrets needed; gates compile errors.
+- `.github/workflows/release.yml` — on `v*` tag or manual dispatch: sign with a
+  Developer ID cert, notarize + staple, build a DMG, attach to a GitHub Release.
+
+### Release secrets
+
+| Secret | Value |
+|---|---|
+| `CERTIFICATE_P12_BASE64` | Base64 of the `.p12` containing the "Developer ID Application" cert + key |
+| `P12_PASSWORD` | Password for that `.p12` |
+| `APPLE_TEAM_ID` | 10-char Apple Developer team ID |
+| `APPLE_ID` | Apple ID (or App Store Connect API issuer) for notarization |
+| `APPLE_APP_SPECIFIC_PASSWORD` | App-specific password for `notarytool` |
+
 ## Notes
 
 - Icons are generated placeholders (solid rounded square + play glyph). Replace

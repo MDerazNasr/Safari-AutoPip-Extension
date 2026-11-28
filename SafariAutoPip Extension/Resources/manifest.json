@@ -23,6 +23,19 @@
             "run_at": "document_end"
         }
     ],
+    "background": {
+        "scripts": ["background.js"],
+        "persistent": false
+    },
+    "commands": {
+        "toggle-pip": {
+            "suggested_key": {
+                "default": "Alt+Shift+P",
+                "mac": "Alt+Shift+P"
+            },
+            "description": "Toggle Picture-in-Picture"
+        }
+    },
     "browser_action": {
         "default_popup": "popup.html",
         "default_icon": {
