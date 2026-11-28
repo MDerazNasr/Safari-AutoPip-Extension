@@ -28,6 +28,18 @@ players are the hard cases.
 - [`docs/research/prime-video-probe.md`](docs/research/prime-video-probe.md) — Prime Video player probe (evidence)
 - [`docs/compatibility.md`](docs/compatibility.md) — per-site support matrix
 - [`docs/architecture.md`](docs/architecture.md) — proposed architecture
+- [`docs/site-selectors.md`](docs/site-selectors.md) — video-detection plan (hints + ranking heuristic)
+
+## Build
+
+See [`BUILDING.md`](BUILDING.md). Scaffold layout:
+
+```
+SafariAutoPip.xcodeproj/          # Xcode project (app + extension targets)
+SafariAutoPip/                    # host app (Swift, programmatic UI)
+SafariAutoPip Extension/
+  Resources/                      # manifest, content.js, popup, i18n, icons
+```
 
 ## License note
 

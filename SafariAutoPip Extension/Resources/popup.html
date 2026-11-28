@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SafariAutoPip</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>SafariAutoPip</h1>
+    <label class="master">
+      <input type="checkbox" id="enabled">
+      Enabled
+    </label>
+  </header>
+
+  <section>
+    <h2>Automatic</h2>
+    <label class="row"><input type="checkbox" id="tabSwitch"> PiP on tab switch</label>
+    <label class="row"><input type="checkbox" id="windowSwitch"> PiP on app/window switch</label>
+  </section>
+
+  <section>
+    <h2>Shortcut</h2>
+    <label class="row"><input type="checkbox" id="shortcut"> Enable manual toggle</label>
+    <div class="row inline">
+      <select id="shortcutMod">
+        <option value="alt">⌥ Option</option>
+        <option value="ctrl">⌃ Control</option>
+        <option value="meta">⌘ Command</option>
+      </select>
+      <span>+</span>
+      <input type="text" id="shortcutKey" maxlength="1" value="P" class="key">
+      <span class="hint">(e.g. P for ⌥P)</span>
+    </div>
+    <button id="toggleNow">Toggle PiP now</button>
+  </section>
+
+  <section>
+    <h2>Sites</h2>
+    <div class="row inline">
+      <label>Mode</label>
+      <select id="listMode">
+        <option value="blacklist">Blacklist</option>
+        <option value="whitelist">Whitelist</option>
+      </select>
+    </div>
+    <textarea id="sites" rows="4" placeholder="One hostname per line, e.g.&#10;example.com"></textarea>
+  </section>
+
+  <p id="status" class="status"></p>
+
+  <script src="popup.js"></script>
+</body>
+</html>

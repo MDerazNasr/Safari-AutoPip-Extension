@@ -1,0 +1,8 @@
+{
+  "extName": {
+    "message": "SafariAutoPip"
+  },
+  "extDescription": {
+    "message": "Automatically enters Picture-in-Picture when you switch tabs or apps, and toggles PiP with ⌥P, on any page with a playing HTML5 video."
+  }
+}
