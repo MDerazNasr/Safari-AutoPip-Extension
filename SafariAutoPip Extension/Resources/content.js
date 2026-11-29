@@ -92,6 +92,7 @@
   });
   document.addEventListener("play", invalidateCache, true);
   document.addEventListener("pause", invalidateCache, true);
+  document.addEventListener("loadeddata", invalidateCache, true);
 
   // ------------------------------------------------------- playable guard ---
   function isPlayable(v) {
@@ -99,9 +100,51 @@
   }
 
   // ------------------------------------------------------------ PiP control ---
+  // Authoritative "which video is in PiP" state, maintained by events.
+  // `webkitPresentationMode` can stay stale ("picture-in-picture") after a
+  // video ends in PiP, which would block re-entry for the next episode — so we
+  // track state via events instead of polling that property.
+  let pipVideo = null;
+
+  function wirePipTracking() {
+    document.addEventListener("enterpictureinpicture", (e) => {
+      if (e.target instanceof HTMLVideoElement) pipVideo = e.target;
+    }, true);
+    document.addEventListener("leavepictureinpicture", (e) => {
+      if (e.target instanceof HTMLVideoElement && pipVideo === e.target) pipVideo = null;
+    }, true);
+    // Safari-specific: fires whenever the presentation mode changes.
+    document.addEventListener("webkitpresentationmodechanged", (e) => {
+      const v = e.target;
+      if (v instanceof HTMLVideoElement) {
+        pipVideo = v.webkitPresentationMode === "picture-in-picture" ? v : null;
+      }
+    }, true);
+    // When a video ends or is torn down, its PiP is over. Reset state and force
+    // the element back to inline so a stale presentation mode can't block the
+    // next episode from re-entering PiP.
+    const onGone = (e) => {
+      const v = e.target;
+      if (!(v instanceof HTMLVideoElement)) return;
+      if (pipVideo === v) pipVideo = null;
+      try {
+        if (
+          v.webkitSupportsPresentationMode &&
+          v.webkitPresentationMode === "picture-in-picture"
+        ) {
+          v.webkitSetPresentationMode("inline");
+        }
+      } catch {
+        // ignore
+      }
+      invalidateCache();
+    };
+    document.addEventListener("ended", onGone, true);
+    document.addEventListener("emptied", onGone, true);
+  }
+
   function pipActive(v) {
-    return document.pictureInPictureElement === v ||
-      v.webkitPresentationMode === "picture-in-picture";
+    return pipVideo === v || document.pictureInPictureElement === v;
   }
 
   function setWebkitMode(v, mode) {
@@ -259,5 +302,6 @@
     // storage.onChanged unavailable; fall back to per-tab reload
   }
 
+  wirePipTracking();
   loadSettings();
 })();
